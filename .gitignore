@@ -1,0 +1,15 @@
+# emu8086 Executables & Binaries
+*.com
+*.exe
+*.bin
+*.boot
+
+# emu8086 Debug & Symbol Files
+*.symbol
+*.lst
+*.obj
+*.tmp
+
+# OS Meta
+.DS_Store
+Thumbs.db
