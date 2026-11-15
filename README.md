@@ -3,4 +3,5 @@
  - [ ] SubRoutines:
   - [ ] drawChar()
   - [ ] Scroll()
-  - [ ] set pixel()
+  - [x] set pixel()
+  - [x] clear pixel()
