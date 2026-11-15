@@ -13,9 +13,11 @@ EntryMsg db "welcome", 13, 10, "which option do you want to choose", 13, 10, "1.
 invalidMsg db 13, 10, "invalid input re-enter:", 13, 10, "$"
 ScrollMsg db "what do you want to write? $"
 
-; instead of asking for the rows and columns at the same time maybe we could ask for them seperately?
-RowMsg db "Enter row 0-7: "
-ColumnMsg db "Enter Column 0-7: "
+; instead of asking for the rows and columns at the same time maybe we could ask for them seperately
+RowMsg db 13, 10, "Enter row 0-7: $"
+ColumnMsg db 13, 10, "Enter Column 0-7: $"
+RowVal db 0
+ColumnVal db 0
 
 
 font_table:
