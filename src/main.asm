@@ -9,7 +9,7 @@ FrameBuffer db 8 dup(0)
 
 
 newLine db 13, 10, "$"
-EntryMsg db "welcome", 13, 10, "which option do you want to choose", 13, 10, "1. write scrolling text", 13, 10, "2. set a specific pixel", 13, 10, "3. exit", 13, 10, "$"
+EntryMsg db "welcome", 13, 10, "which option do you want to choose", 13, 10, "1. write scrolling text", 13, 10, "2. set a specific pixel", 13, 10, "3. clear a specific pixel", 13, 10, "4. exit", 13, 10, "$"
 invalidMsg db 13, 10, "invalid input re-enter:", 13, 10, "$"
 ScrollMsg db "what do you want to write? $"
 
@@ -120,10 +120,13 @@ Menu:
     je  scrollingtext  ; not fully implemented only needs to store the found characters into a frame buffer that is then displayed
     
     cmp dl, 32h
-    je setPixel ; not implemented right now
+    je setPixel ; Implemented ;)
     
     cmp dl, 33h
-    je exitprogram
+    je ClearPixel ; new feature to clear pixels, Maybe add something to fully clear matrix?
+
+    cmp dl, 34h
+    je Exitprogram
     
     invalidinput:
     mov dx, offset invalidMsg
@@ -284,6 +287,52 @@ setPixel:
     or [framebuffer + bx], al
     call PrintMatrix
     jmp menu
+
+ClearPixel:
+    ; Get Row
+    mov dx, offset RowMsg
+    mov ah, 09h
+    int 21h
+
+    ; Read char, make sure it's between 0 and 7, then convert to int
+    mov ah, 01h
+    int 21h
+    cmp al, '0'
+    jb WrongCoord
+    cmp al, '7'
+    ja WrongCoord
+    sub al, '0'
+    mov RowVal, al
+
+    ; Get Column
+    mov dx, offset ColumnMsg
+    mov ah, 09h
+    int 21h
+
+    ; Read char, make sure it's between 0 and 7, then convert to int
+    mov ah, 01h
+    int 21h
+    cmp al, '0'
+    jb WrongCoord
+    cmp al, '7'
+    ja WrongCoord
+    sub al, '0'
+    mov ColumnVal, al
+
+    ; set the column val
+    mov al, 10000000b
+    mov cl, ColumnVal
+    shr al, cl
+
+    not al ; we do this plus and and instead of or to clear the bit
+
+    ; change the actual row
+    xor bx, bx
+    mov bl, RowVal
+    and [framebuffer + bx], al
+    call PrintMatrix
+    jmp menu
+
 
  WrongCoord:
     mov dx, offset invalidMsg
