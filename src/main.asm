@@ -241,7 +241,54 @@ CheckCharacter endp
 
 
 setPixel:
-jmp menu
+    ; Get Row
+    mov dx, offset RowMsg
+    mov ah, 09h
+    int 21h
+
+    ; Read char, make sure it's between 0 and 7, then convert to int
+    mov ah, 01h
+    int 21h
+    cmp al, '0'
+    jb WrongCoord
+    cmp al, '7'
+    ja WrongCoord
+    sub al, '0'
+    mov RowVal, al
+
+    ; Get Column
+    mov dx, offset ColumnMsg
+    mov ah, 09h
+    int 21h
+
+    ; Read char, make sure it's between 0 and 7, then convert to int
+    mov ah, 01h
+    int 21h
+    cmp al, '0'
+    jb WrongCoord
+    cmp al, '7'
+    ja WrongCoord
+    sub al, '0'
+    mov ColumnVal, al
+
+    ; set the column val
+    mov al, 10000000b
+    mov cl, ColumnVal
+    shr al, cl
+
+    ; change the actual row
+    xor bx, bx
+    mov bl, RowVal
+    or [framebuffer + bx], al
+    call PrintMatrix
+
+ WrongCoord:
+    mov dx, offset invalidMsg
+    mov ah, 09h
+    int 21h
+    jmp setPixel    
+
+
 
 
 Exitprogram:
