@@ -152,7 +152,7 @@ scrollingtext:
 	
 	jmp Menu
 		
-draw_char proc  uses ax, cx, bx, di, si
+draw_char proc  uses ax, cx, bx, di, si ; di and si have the actual adresses but are used in the memory instead of the stack
     
     lea si, buffer + 2 
 	xor cx, cx
@@ -164,9 +164,9 @@ draw_char proc  uses ax, cx, bx, di, si
 	    
 	    mov al,[si]
 	     
+        push cx
+
 	    call checkcharacter
-	      
-	    push cx
 
 	    lea di, framebuffer
 	    mov cx, 8
@@ -183,6 +183,8 @@ draw_char proc  uses ax, cx, bx, di, si
 	    
 	    inc si     ; check the next character by incrementing the address
 
+        pop cx
+
 	loop drawloop
     
         
@@ -193,7 +195,7 @@ draw_char endp
 
     
     
-CheckCharacter proc      ; this checks if the character's ASCII is within the range of our font table and returns the index of it when it does find it 
+CheckCharacter proc     ; this checks if the character's ASCII is within the range of our font table and returns the index of it when it does find it 
     
 	cmp al, 20h
 	je characterIsSpace
@@ -229,7 +231,7 @@ calculate_address:
     xor ah, ah              ; Clear AH so AX cleanly holds the 16-bit Index
     mov cl, 3               ; Set up shift count (2^3 = 8)
     shl ax, cl              ; AX = Index * 8 (This is our byte offset)
-    pop cx
+
     ; Step 6: Add offset to base address of the font table
     mov bx, offset font_table
     add bx, ax              ; BX = Base Address + Offset
