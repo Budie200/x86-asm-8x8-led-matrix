@@ -283,6 +283,7 @@ setPixel:
     mov bl, RowVal
     or [framebuffer + bx], al
     call PrintMatrix
+    jmp menu
 
  WrongCoord:
     mov dx, offset invalidMsg
