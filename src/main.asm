@@ -158,7 +158,7 @@ draw_char proc  uses ax, cx, bx, di, si
 	xor cx, cx
 	mov cl, [buffer + 1]    ; buffer +1 holds the address of the length of the string
 	cmp cx, 0               ; if nothing is inputted
-	je invalidinput
+	je ExitDraw
 
 	drawloop:
 	    
@@ -187,7 +187,7 @@ draw_char proc  uses ax, cx, bx, di, si
     
         
         
-    ; this is missing ALLLOOTTT
+    ExitDraw:
     ret
 draw_char endp    
 
