@@ -290,6 +290,45 @@ setPixel:
     int 21h
     jmp setPixel    
 
+;----------Idk if  this should be used for both main functions or just setpixel------------------
+PrintMatrix proc uses ax, bx, cx, dx, si
+    ; NewLine
+    mov dx, offset newLine
+    mov ah, 09h
+    int 21h
+
+    xor si, si                  ; SI = row index (0 to 7)
+
+row_loop:
+    mov bl, [FrameBuffer + si]  ; load 8 pixels for the current row into BL
+    mov cx, 8                   ; inner loop counter: 8 columns per row
+
+col_loop:
+    shl bl, 1                   ; shift leftmost bit into Carry Flag (CF)
+    jc  pixel_on                ; if CF = 1, pixel is lit
+
+    mov dl, '.'                 ; CF = 0: pixel is off
+    jmp print_pixel
+
+pixel_on:
+    mov dl, '#'                 ; CF = 1: pixel is on
+
+print_pixel:
+    mov ah, 02h                 
+    int 21h
+    loop col_loop               
+
+    ; go to next line
+    mov dx, offset newLine
+    mov ah, 09h
+    int 21h
+
+    inc si                      ; advance to next row (0..7)
+    cmp si, 8
+    jl  row_loop                ; repeat until all 8 rows are printed
+
+    ret
+PrintMatrix endp
 
 
 
