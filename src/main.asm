@@ -26,7 +26,7 @@ font_table:
     db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
 ; Character 0x41 ('A')
-    db 0x18, 0x3C, 0x66, 0x66, 0x7F, 0x66, 0x66, 0x00
+    db 0x18, 0x3C, 0x66, 0x66, 0x7E, 0x66, 0x66, 0x00
     
 ; Character 0x42 ('B')
     db 0x7C, 0x66, 0x66, 0x7C, 0x66, 0x66, 0x7C, 0x00
@@ -153,6 +153,10 @@ scrollingtext:
 	mov dx, offset buffer
 	int 21h
 	
+	mov dx, offset newline
+    mov ah, 09h
+    int 21h
+    
 	call draw_char  
 	
 	jmp Menu
@@ -187,9 +191,10 @@ draw_char proc  uses ax, cx, bx, di, si ; di and si have the actual adresses but
 	    loop copychar
 	    
 	    inc si     ; check the next character by incrementing the address
-
         pop cx
-
+        
+        call displayFrameBuffer
+        
 	loop drawloop
     
         
@@ -242,6 +247,72 @@ calculate_address:
     add bx, ax              ; BX = Base Address + Offset
 	ret
 CheckCharacter endp
+
+
+DisplayFrameBuffer PROC
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+
+    lea si, FrameBuffer
+    mov cx, 8              ; 8 rows
+
+displayRows:
+    mov bl, [si]           ; get the current row
+    mov bh, 80h            ; start with the leftmost bit
+
+    push cx
+    mov cx, 8              ; 8 pixels per row
+
+displayPixels:
+    test bl, bh            ; is this pixel ON?
+    JZ pixelOff
+
+pixelOn:
+    mov dl, '#'
+    jmp printPixel
+
+pixelOff:
+    mov dl, '.'
+
+printPixel:
+    mov ah, 02h
+    int 21h                ; print character
+
+    shr bh, 1              ; check the next bit
+    loop displayPixels
+
+    pop cx
+
+    ; Move to the next row
+    inc si
+
+    ; Print a new line (CR + LF)
+    mov dl, 0Dh
+    mov ah, 02h
+    int 21h
+
+    mov dl, 0Ah
+    mov ah, 02h
+    int 21h
+
+    loop displayRows
+
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+DisplayFrameBuffer endp
+
+
+
+
+
+
 
 
 
