@@ -1,7 +1,7 @@
 # to do:
  - [x] font table
- - [ ] SubRoutines:
-  - [ ] drawChar()
-  - [ ] Scroll()
+ - [x] SubRoutines:
+  - [x] drawChar()
+  - [x] Scroll()
   - [x] set pixel()
   - [x] clear pixel()

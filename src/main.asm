@@ -6,6 +6,7 @@ org 100h
 
 buffer DB 50, ?, 51 dup ('$')
 FrameBuffer db 8 dup(0)
+FramePixelBuffer db 8 dup(0)
 
 
 newLine db 13, 10, "$"
@@ -310,12 +311,6 @@ DisplayFrameBuffer endp
 
 
 
-
-
-
-
-
-
 setPixel:
     ; Get Row
     mov dx, offset RowMsg
@@ -355,7 +350,7 @@ setPixel:
     ; change the actual row
     xor bx, bx
     mov bl, RowVal
-    or [framebuffer + bx], al
+    or [framePixelbuffer + bx], al
     call PrintMatrix
     jmp menu
 
@@ -400,7 +395,7 @@ ClearPixel:
     ; change the actual row
     xor bx, bx
     mov bl, RowVal
-    and [framebuffer + bx], al
+    and [framePixelbuffer + bx], al
     call PrintMatrix
     jmp menu
 
@@ -421,7 +416,7 @@ PrintMatrix proc uses ax, bx, cx, dx, si
     xor si, si                  ; SI = row index (0 to 7)
 
 row_loop:
-    mov bl, [FrameBuffer + si]  ; load 8 pixels for the current row into BL
+    mov bl, [FramePixelBuffer + si]  ; load 8 pixels for the current row into BL
     mov cx, 8                   ; inner loop counter: 8 columns per row
 
 col_loop:
