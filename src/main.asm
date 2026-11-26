@@ -289,14 +289,9 @@ printPixel:
 
     ; Move to the next row
     inc si
-
-    ; Print a new line (CR + LF)
-    mov dl, 0Dh
-    mov ah, 02h
-    int 21h
-
-    mov dl, 0Ah
-    mov ah, 02h
+    
+    mov dx, offset newline
+    mov ah, 09h
     int 21h
 
     loop displayRows
