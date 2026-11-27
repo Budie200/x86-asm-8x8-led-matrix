@@ -1,3 +1,10 @@
+;Memory Mapped 8*8 LED display simulator 
+;Group number 16
+;omar mahmoud 257749
+;fares haytham 251430
+;abdullah khataan 251657
+;youseff mohamed 252823
+;8086 intel processor  27/11/2026
 .model small
 org 100h
 .stack 100h
